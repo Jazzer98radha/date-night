@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>A Secret Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  /* To change the words, scroll down to "CONFIG" in the script. */
+  :root {
+    --black: #07050a;
+    --velvet: #3a0b1c;
+    --gold: #d4af6a;
+    --gold-soft: #a88a52;
+    --cream: #f6ecdc;
+    --rose: #c23a5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  .scene {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; padding: 24px 16px;
+  }
+  .scene.show { display: flex; }
+  .fade-in { animation: fadein 1.4s ease both; }
+  @keyframes fadein { from { opacity: 0; } }
+
+  /* ---------- Scene 1: the dark stage ---------- */
+  #stage { background: radial-gradient(ellipse at center, #1a0810, var(--black) 70%); }
+  .whisper {
+    position: absolute; font-style: italic; color: var(--gold-soft);
+    font-size: clamp(1rem, 3.6vw, 1.3rem); letter-spacing: .05em;
+  }
+  .record {
+    width: min(230px, 56vw); aspect-ratio: 1; border-radius: 50%; cursor: pointer;
+    background:
+      radial-gradient(circle, var(--rose) 0 15%, #111 15.5% 17%, transparent 17.5%),
+      repeating-radial-gradient(circle, #141414 0 2px, #1d1d1d 2px 4px);
+    box-shadow: 0 0 0 3px #000, 0 0 40px rgba(212,175,106,.15);
+    position: relative;
+  }
+  .record::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,255,255,.14), transparent 40%, transparent 60%, rgba(255,255,255,.08));
+  }
+  .record .hole {
+    position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px;
+    border-radius: 50%; background: #000; z-index: 1;
+  }
+  .record.spin { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tap-hint {
+    margin-top: 26px; font-family: "Cinzel", serif; letter-spacing: .35em;
+    font-size: .8rem; color: var(--gold); text-transform: uppercase;
+    position: relative; z-index: 6; animation: pulse 2.2s ease-in-out infinite;
+  }
+  #darkness {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%),
+      rgba(255,214,150,.10) 0, transparent 90px, rgba(7,5,10,.85) 150px, rgba(7,5,10,.985) 230px);
+    transition: opacity 1.2s;
+  }
+
+  /* ---------- Scene 2: clues ---------- */
+  #clues { background: radial-gradient(ellipse at top, var(--velvet), var(--black) 75%); cursor: pointer; }
+  .clue-label {
+    font-family: "Cinzel", serif; letter-spacing: .5em; font-size: .85rem;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 18px;
+  }
+  .clue-text {
+    font-size: clamp(1.6rem, 6vw, 2.4rem); max-width: 560px; line-height: 1.25;
+    min-height: 3.2em; font-style: italic;
+  }
+  .caret { display: inline-block; width: 2px; height: 1em; background: var(--gold); margin-left: 3px; vertical-align: -0.12em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .next-hint {
+    position: absolute; bottom: 40px; font-family: "Cinzel", serif; font-size: .75rem;
+    letter-spacing: .35em; color: var(--gold-soft); opacity: 0; transition: opacity .6s;
+  }
+  .next-hint.on { opacity: 1; animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .dots { position: absolute; top: 34px; display: flex; gap: 10px; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--gold); }
+  .dots span.on { background: var(--gold); }
+
+  /* ---------- Scene 3: the question ---------- */
+  #question { background: radial-gradient(ellipse at center, #2a0814, var(--black) 70%); }
+  .mask { width: min(200px, 50vw); margin-bottom: 18px; filter: drop-shadow(0 0 18px rgba(212,175,106,.35)); }
+  .ask {
+    font-family: "Great Vibes", cursive; font-size: clamp(2.6rem, 11vw, 4rem);
+    color: var(--cream); line-height: 1.05; margin-bottom: 30px;
+  }
+  .buttons { display: flex; gap: 18px; justify-content: center; min-height: 56px; }
+  button {
+    font-family: "Cinzel", serif; font-size: 1rem; letter-spacing: .25em;
+    border-radius: 999px; padding: 14px 34px; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  #yes { background: var(--gold); color: var(--black); border: none; box-shadow: 0 0 24px rgba(212,175,106,.45); }
+  #yes:hover { transform: scale(1.06); }
+  #no { background: transparent; color: var(--gold-soft); border: 1px solid var(--gold-soft); transition: transform .35s ease; }
+
+  /* ---------- Scene 4: curtains + ticket ---------- */
+  #reveal { background: radial-gradient(ellipse at center, #241016, var(--black) 75%); overflow-y: auto; justify-content: flex-start; padding-top: 6vh; }
+  .curtain {
+    position: fixed; top: 0; bottom: 0; width: 51%; z-index: 20;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 8px, rgba(255,255,255,.04) 8px 22px, rgba(0,0,0,.25) 22px 34px),
+      linear-gradient(#6d0f2a, #3a0717);
+    box-shadow: inset 0 -40px 60px rgba(0,0,0,.5);
+    transition: transform 2.2s cubic-bezier(.7,0,.2,1);
+  }
+  .curtain.left { left: 0; }
+  .curtain.right { right: 0; }
+  #reveal.open .curtain.left { transform: translateX(-100%); }
+  #reveal.open .curtain.right { transform: translateX(100%); }
+
+  .ticket {
+    position: relative; width: min(440px, 100%);
+    background: linear-gradient(160deg, #fbf3e4, #efe0c4);
+    color: #2a1218; border-radius: 12px; padding: 34px 26px 28px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px var(--gold);
+    margin-bottom: 40px;
+  }
+  .admit { font-family: "Cinzel", serif; letter-spacing: .5em; font-size: .75rem; color: #8a6a3a; }
+  .t-name { font-family: "Great Vibes", cursive; font-size: 2.6rem; color: var(--rose); margin: 4px 0 2px; }
+  .t-title { font-family: "Cinzel", serif; font-size: 1.15rem; letter-spacing: .2em; margin-bottom: 4px; }
+  .t-when { font-style: italic; font-size: 1.2rem; color: #6a4a50; margin-bottom: 18px; }
+  .row { display: flex; gap: 14px; text-align: left; align-items: flex-start; margin: 14px 0; }
+  .row .icon { font-size: 1.7rem; line-height: 1; }
+  .row .time { font-family: "Cinzel", serif; font-size: .8rem; letter-spacing: .2em; color: #8a6a3a; }
+  .row h3 { font-size: 1.3rem; font-weight: 600; line-height: 1.15; }
+  .row p { font-size: 1.05rem; color: #6a4a50; line-height: 1.3; }
+  .perf { border-top: 2px dashed rgba(138,106,58,.5); margin: 20px -26px 16px; }
+  .dress { font-style: italic; font-size: 1.1rem; color: #6a4a50; }
+  .sign { font-family: "Great Vibes", cursive; font-size: 1.8rem; margin-top: 10px; }
+
+  .star {
+    position: fixed; width: 2px; height: 2px; border-radius: 50%; background: #fff;
+    pointer-events: none; z-index: 0; animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle { 50% { opacity: .15; } }
+  .ticket { z-index: 1; }
+
+  .gold-bit {
+    position: fixed; top: -20px; width: 8px; height: 14px; z-index: 30; pointer-events: none;
+    background: var(--gold); animation: drop linear forwards;
+  }
+  @keyframes drop { to { transform: translateY(110vh) rotate(720deg); opacity: .3; } }
+
+  .note {
+    position: fixed; z-index: 4; pointer-events: none; color: var(--gold);
+    font-size: 1.6rem; animation: drift 3s ease-out forwards;
+  }
+  @keyframes drift { to { transform: translate(var(--dx), -40vh) rotate(25deg); opacity: 0; } }
+
+  .sound {
+    position: fixed; right: 14px; bottom: 14px; z-index: 40; background: none; border: 1px solid rgba(212,175,106,.4);
+    color: var(--gold-soft); padding: 6px 12px; font-size: .7rem; letter-spacing: .2em;
+  }
+</style>
+</head>
+<body>
+
+<!-- Scene 1 -->
+<section class="scene show" id="stage">
+  <div class="whisper" style="top:12%;left:8%">someone has a secret…</div>
+  <div class="whisper" style="top:22%;right:7%">it's about you</div>
+  <div class="whisper" style="bottom:18%;left:10%">and a night you won't forget</div>
+  <div class="whisper" style="bottom:9%;right:9%">follow the music</div>
+  <div class="record" id="record"><div class="hole"></div></div>
+  <div class="tap-hint">Touch the record</div>
+</section>
+<div id="darkness"></div>
+
+<!-- Scene 2 -->
+<section class="scene" id="clues">
+  <div class="dots" id="dots"></div>
+  <div class="clue-label" id="clueLabel"></div>
+  <div class="clue-text"><span id="clueText"></span><span class="caret"></span></div>
+  <div class="next-hint" id="nextHint">TAP TO CONTINUE</div>
+</section>
+
+<!-- Scene 3 -->
+<section class="scene" id="question">
+  <svg class="mask" viewBox="0 0 200 90" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#f3d79b"/><stop offset=".5" stop-color="#c79a4f"/><stop offset="1" stop-color="#8d6a2e"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#g)" d="M100 30 C80 8 30 2 6 18 C2 40 14 70 40 78 C62 84 84 70 100 54 C116 70 138 84 160 78 C186 70 198 40 194 18 C170 2 120 8 100 30 Z"/>
+    <ellipse cx="55" cy="42" rx="22" ry="13" fill="#07050a"/>
+    <ellipse cx="145" cy="42" rx="22" ry="13" fill="#07050a"/>
+    <path d="M6 18 C-6 6 4 -4 18 6" stroke="#c79a4f" stroke-width="2" fill="none"/>
+    <path d="M194 18 C206 6 196 -4 182 6" stroke="#c79a4f" stroke-width="2" fill="none"/>
+  </svg>
+  <div class="ask" id="askText"></div>
+  <div class="buttons">
+    <button id="yes">YES</button>
+    <button id="no">NO</button>
+  </div>
+</section>
+
+<!-- Scene 4 -->
+<section class="scene" id="reveal">
+  <div class="curtain left"></div>
+  <div class="curtain right"></div>
+  <div class="ticket">
+    <div class="admit">ADMIT TWO</div>
+    <div class="t-name" id="tName"></div>
+    <div class="t-title" id="tTitle"></div>
+    <div class="t-when" id="tWhen"></div>
+
+    <div class="row">
+      <div class="icon">&#127863;</div>
+      <div>
+        <div class="time" id="danceTime"></div>
+        <h3 id="danceTitle"></h3>
+        <p id="danceText"></p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="icon">&#128131;</div>
+      <div>
+        <div class="time" id="dinnerTime"></div>
+        <h3 id="dinnerTitle"></h3>
+        <p id="dinnerText"></p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="icon">&#127756;</div>
+      <div>
+        <div class="time" id="thirdTime"></div>
+        <h3 id="thirdTitle"></h3>
+        <p id="thirdText"></p>
+      </div>
+    </div>
+
+    <div class="perf"></div>
+    <div class="dress" id="dress"></div>
+    <div class="sign" id="sign"></div>
+  </div>
+</section>
+
+<button class="sound" id="sound">SOUND ON</button>
+
+<script>
+  /* ======================= CONFIG =======================
+     Change the words between the quotes, then save.
+     ====================================================== */
+  const CONFIG = {
+    herName:  "My love",                 // her name
+    yourName: "Jarrod",
+    when:     "Wednesday · 16 December", // the day and date
+
+    // The clues, shown one at a time. Add or remove lines as you like.
+    clues: [
+      "Clear your evening on Wednesday the 16th.",
+      "Dress up a little. A table for two is waiting.",
+      "Wear shoes you can dance in.",
+      "Bring a warm layer. The night ends somewhere high, under the stars.",
+    ],
+
+    question: "Will you dance with me under the stars?",
+
+    // The ticket, revealed after she says yes.
+    // Set keepSecret to true to hide where you're going until the night.
+    keepSecret:  false,
+    ticketTitle: "DINNER, DANCING & STARS",
+    firstTime:   "6:30 PM",
+    firstTitle:  "Dinner for two",
+    firstText:   "East, the vegetarian restaurant at the Sudima, Nelson St.",
+    secondTime:  "8:00 PM",
+    secondTitle: "A little salsa",
+    secondText:  "A beginner lesson at The Kingslander, then we dance.",
+    thirdTime:   "9:30 PM",
+    thirdTitle:  "Under the stars",
+    thirdText:   "Up Maungawhau / Mt Eden with blankets, the city lights and the stars.",
+    dress:       "Bring a warm layer. I'll bring the blankets.",
+  };
+  /* ==================== END OF CONFIG =================== */
+
+  const $ = id => document.getElementById(id);
+  const show = id => {
+    document.querySelectorAll(".scene").forEach(s => s.classList.remove("show"));
+    $(id).classList.add("show", "fade-in");
+  };
+
+  // ---------- sound (soft synth, no files needed) ----------
+  let audio = null, soundOn = true, waltzTimer = null;
+  function ctx() {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    return audio;
+  }
+  function tone(freq, when, len, vol) {
+    const a = ctx(); if (!a || !soundOn) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, a.currentTime + when);
+    g.gain.linearRampToValueAtTime(vol, a.currentTime + when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + when + len);
+    o.connect(g); g.connect(a.destination);
+    o.start(a.currentTime + when); o.stop(a.currentTime + when + len + 0.05);
+  }
+  // a slow, mysterious waltz in A minor: bass on 1, chord on 2 and 3
+  const bars = [
+    [110, [220, 261.6, 329.6]], [87.3, [220, 261.6, 349.2]],
+    [98, [246.9, 293.7, 392]],  [82.4, [207.7, 246.9, 329.6]],
+  ];
+  const melody = [659.3, 698.5, 587.3, 523.3, 493.9, 523.3, 440, 415.3];
+  function playWaltz() {
+    if (waltzTimer) return;
+    let bar = 0;
+    const beat = 0.5;
+    const step = () => {
+      const [bass, chord] = bars[bar % bars.length];
+      tone(bass, 0, 1.2, 0.12);
+      chord.forEach(f => { tone(f, beat, 0.35, 0.035); tone(f, beat * 2, 0.35, 0.035); });
+      tone(melody[(bar * 2) % melody.length], 0, 0.9, 0.05);
+      tone(melody[(bar * 2 + 1) % melody.length], beat * 2, 0.6, 0.04);
+      bar++;
+    };
+    step();
+    waltzTimer = setInterval(step, beat * 3 * 1000);
+  }
+  $("sound").addEventListener("click", e => {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    $("sound").textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+  });
+
+  // ---------- Scene 1: spotlight ----------
+  const dark = $("darkness");
+  let moved = false, t0 = performance.now();
+  function setSpot(x, y) { dark.style.setProperty("--x", x + "px"); dark.style.setProperty("--y", y + "px"); }
+  addEventListener("pointermove", e => { moved = true; setSpot(e.clientX, e.clientY); });
+  addEventListener("touchmove", e => { moved = true; const t = e.touches[0]; setSpot(t.clientX, t.clientY); }, { passive: true });
+  // until she moves, the spotlight wanders on its own
+  (function wander() {
+    if (dark.style.opacity === "0") return;
+    if (!moved) {
+      const t = (performance.now() - t0) / 1000;
+      setSpot(innerWidth / 2 + Math.cos(t * 0.7) * innerWidth * 0.3,
+              innerHeight / 2 + Math.sin(t * 1.1) * innerHeight * 0.28);
+    }
+    requestAnimationFrame(wander);
+  })();
+
+  function floatNote() {
+    const n = document.createElement("div");
+    n.className = "note";
+    n.textContent = ["♪", "♫", "♩", "♬"][Math.floor(Math.random() * 4)];
+    const r = $("record").getBoundingClientRect();
+    n.style.left = r.left + r.width / 2 + "px";
+    n.style.top = r.top + r.height / 2 + "px";
+    n.style.setProperty("--dx", (Math.random() - 0.5) * 300 + "px");
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 3000);
+  }
+
+  $("record").addEventListener("click", () => {
+    $("record").classList.add("spin");
+    dark.style.opacity = "0";
+    playWaltz();
+    let i = 0;
+    const notes = setInterval(() => { floatNote(); if (++i > 10) clearInterval(notes); }, 250);
+    setTimeout(() => { show("clues"); startClues(); }, 3200);
+  });
+
+  // ---------- Scene 2: clues ----------
+  let clue = 0, typing = false;
+  const words = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+  CONFIG.clues.forEach(() => $("dots").appendChild(document.createElement("span")));
+  function typeOut(text, done) {
+    typing = true;
+    $("clueText").textContent = "";
+    let i = 0;
+    const iv = setInterval(() => {
+      $("clueText").textContent = text.slice(0, ++i);
+      if (i % 3 === 0) tone(1200 + Math.random() * 200, 0, 0.03, 0.01);
+      if (i >= text.length) { clearInterval(iv); typing = false; done && done(); }
+    }, 45);
+  }
+  function startClues() { showClue(); }
+  function showClue() {
+    $("nextHint").classList.remove("on");
+    [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i <= clue));
+    $("clueLabel").textContent = "Clue " + (words[clue] || clue + 1);
+    typeOut(CONFIG.clues[clue], () => $("nextHint").classList.add("on"));
+  }
+  $("clues").addEventListener("click", () => {
+    if (typing) return;
+    clue++;
+    if (clue < CONFIG.clues.length) showClue();
+    else { show("question"); $("askText").textContent = CONFIG.question; }
+  });
+
+  // ---------- Scene 3: question ----------
+  const no = $("no");
+  function dodge() {
+    const x = (Math.random() - 0.5) * Math.min(innerWidth - 120, 320);
+    const y = (Math.random() - 0.5) * 160;
+    no.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  no.addEventListener("mouseenter", dodge);
+  no.addEventListener("touchstart", e => { e.preventDefault(); dodge(); }, { passive: false });
+  no.addEventListener("click", dodge);
+
+  $("yes").addEventListener("click", () => {
+    $("tName").textContent = CONFIG.herName;
+    $("tWhen").textContent = CONFIG.when;
+    $("tTitle").textContent = CONFIG.ticketTitle;
+    $("danceTime").textContent = CONFIG.firstTime;
+    $("dinnerTime").textContent = CONFIG.secondTime;
+    $("danceTitle").textContent = CONFIG.firstTitle;
+    $("dinnerTitle").textContent = CONFIG.secondTitle;
+    $("danceText").textContent = CONFIG.keepSecret ? "Location: a secret" : CONFIG.firstText;
+    $("dinnerText").textContent = CONFIG.keepSecret ? "Location: a secret" : CONFIG.secondText;
+    $("thirdTime").textContent = CONFIG.thirdTime;
+    $("thirdTitle").textContent = CONFIG.thirdTitle;
+    $("thirdText").textContent = CONFIG.keepSecret ? "Location: a secret" : CONFIG.thirdText;
+    $("dress").textContent = CONFIG.dress;
+    $("sign").textContent = "Love, " + CONFIG.yourName;
+    show("reveal");
+    for (let i = 0; i < 120; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.top = Math.random() * 100 + "vh";
+      const size = Math.random() < 0.15 ? 3 : Math.random() < 0.5 ? 2 : 1;
+      s.style.width = s.style.height = size + "px";
+      s.style.animationDuration = 2 + Math.random() * 4 + "s";
+      s.style.animationDelay = -Math.random() * 4 + "s";
+      $("reveal").appendChild(s);
+    }
+    // a little flourish
+    [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(f, i * 0.12, 0.8, 0.06));
+    setTimeout(() => $("reveal").classList.add("open"), 300);
+    setTimeout(() => {
+      for (let i = 0; i < 70; i++) {
+        const b = document.createElement("div");
+        b.className = "gold-bit";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.animationDuration = 2.5 + Math.random() * 3 + "s";
+        b.style.animationDelay = Math.random() * 1.5 + "s";
+        b.style.opacity = 0.5 + Math.random() * 0.5;
+        if (Math.random() > 0.6) b.style.background = "#c23a5e";
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 7000);
+      }
+    }, 1400);
+  });
+</script>
+</body>
+</html>
