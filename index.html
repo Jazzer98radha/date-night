@@ -145,6 +145,29 @@
   .dress { font-style: italic; font-size: 1.1rem; color: #6a4a50; }
   .sign { font-family: "Great Vibes", cursive; font-size: 1.8rem; margin-top: 10px; }
 
+  .getting {
+    position: relative; z-index: 1; width: min(440px, 100%); margin-bottom: 60px;
+    text-align: left; color: var(--cream);
+  }
+  .g-title {
+    font-family: "Cinzel", serif; letter-spacing: .45em; font-size: .8rem;
+    color: var(--gold); text-align: center; margin-bottom: 8px;
+  }
+  .g-pickup { text-align: center; font-style: italic; font-size: 1.15rem; color: #e8d9c4; margin-bottom: 16px; }
+  .place {
+    border: 1px solid rgba(212,175,106,.35); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 12px; background: rgba(20,8,14,.6);
+  }
+  .place .p-time { font-family: "Cinzel", serif; font-size: .75rem; letter-spacing: .2em; color: var(--gold); }
+  .place h4 { font-size: 1.3rem; font-weight: 600; margin: 2px 0; }
+  .place .p-addr { font-size: 1.05rem; color: #e8d9c4; }
+  .place .p-note { font-size: 1rem; color: #b9a58c; font-style: italic; margin-top: 4px; }
+  .place a {
+    display: inline-block; margin-top: 8px; font-family: "Cinzel", serif; font-size: .75rem;
+    letter-spacing: .2em; color: var(--black); background: var(--gold);
+    padding: 6px 14px; border-radius: 999px; text-decoration: none;
+  }
+
   .star {
     position: fixed; width: 2px; height: 2px; border-radius: 50%; background: #fff;
     pointer-events: none; z-index: 0; animation: twinkle ease-in-out infinite;
@@ -251,6 +274,12 @@
     <div class="dress" id="dress"></div>
     <div class="sign" id="sign"></div>
   </div>
+
+  <div class="getting">
+    <div class="g-title">GETTING THERE</div>
+    <p class="g-pickup" id="pickup"></p>
+    <div id="places"></div>
+  </div>
 </section>
 
 <button class="sound" id="sound">SOUND ON</button>
@@ -260,7 +289,7 @@
      Change the words between the quotes, then save.
      ====================================================== */
   const CONFIG = {
-    herName:  "My love",                 // her name
+    herName:  "Anuradha",                // her name
     yourName: "Jarrod",
     when:     "Wednesday · 16 December", // the day and date
 
@@ -288,6 +317,23 @@
     thirdTitle:  "Under the stars",
     thirdText:   "Up Maungawhau / Mt Eden with blankets, the city lights and the stars.",
     dress:       "Bring a warm layer. I'll bring the blankets.",
+
+    // "Getting there" section under the ticket.
+    pickup: "I'll pick you up at 6:00 pm and drive us everywhere.",
+    places: [
+      { time: "6:30 PM", name: "East",
+        address: "Ground floor, Sudima Hotel, 63–67 Nelson St, Auckland CBD",
+        note: "Table for two, booked under Jarrod.",
+        map: "https://www.google.com/maps/search/?api=1&query=East+restaurant+63+Nelson+Street+Auckland" },
+      { time: "8:00 PM", name: "The Kingslander",
+        address: "470 New North Rd, Kingsland",
+        note: "About 10 minutes' drive from East. Beginner salsa 8–9 pm, then dancing.",
+        map: "https://www.google.com/maps/search/?api=1&query=The+Kingslander+470+New+North+Road+Kingsland+Auckland" },
+      { time: "9:30 PM", name: "Maungawhau / Mt Eden",
+        address: "Lower car park off Puhi Huia Rd, Mt Eden",
+        note: "About 5 minutes' drive from Kingsland, then a short walk up to the top.",
+        map: "https://www.google.com/maps/search/?api=1&query=Puhi+Huia+Road+Mount+Eden+Auckland" },
+    ],
   };
   /* ==================== END OF CONFIG =================== */
 
@@ -432,6 +478,20 @@
     $("thirdText").textContent = CONFIG.keepSecret ? "Location: a secret" : CONFIG.thirdText;
     $("dress").textContent = CONFIG.dress;
     $("sign").textContent = "Love, " + CONFIG.yourName;
+    $("pickup").textContent = CONFIG.pickup;
+    $("places").innerHTML = "";
+    if (!CONFIG.keepSecret) CONFIG.places.forEach(p => {
+      const d = document.createElement("div");
+      d.className = "place";
+      const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; d.appendChild(e); return e; };
+      add("div", "p-time", p.time);
+      add("h4", "", p.name);
+      add("div", "p-addr", p.address);
+      if (p.note) add("div", "p-note", p.note);
+      const a = add("a", "", "OPEN MAP");
+      a.href = p.map; a.target = "_blank"; a.rel = "noopener";
+      $("places").appendChild(d);
+    });
     show("reveal");
     for (let i = 0; i < 120; i++) {
       const s = document.createElement("div");
